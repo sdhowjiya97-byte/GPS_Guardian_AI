@@ -1,0 +1,6 @@
+evaluation_level,scenario,detector,evaluated_rows,unscored_rows,actual_normal,actual_spoofed,accuracy,precision,recall,f1_score,fp_rate,false_alarms_per_hour,roc_auc,pr_auc,tn,fp,fn,tp,seed,fp_rows_per_hour,fp_events,fp_events_per_hour
+row_level,Overall (All 4 Scenarios),Rule-Based,17880,120,10200,7680,0.8993,0.9757,0.7852,0.8701,0.0147,52.94,0.887,0.8617,10050,150,1650,6030,ALL,52.94,30,10.59
+row_level,Overall (All 4 Scenarios),Isolation Forest,17880,120,10200,7680,0.8896,0.9656,0.7704,0.857,0.0207,74.47,0.8916,0.8948,9989,211,1763,5917,ALL,74.47,186,65.65
+row_level,Overall (All 4 Scenarios),Existing Combined,17880,120,10200,7680,0.8912,0.9505,0.7876,0.8614,0.0309,111.18,0.8928,0.8966,9885,315,1631,6049,ALL,111.18,180,63.53
+row_level,Overall (All 4 Scenarios),Stateful,17880,120,10200,7680,0.9218,0.8878,0.9362,0.9113,0.0891,320.82,0.953,0.8901,9291,909,490,7190,ALL,320.82,25,8.82
+row_level,Overall (All 4 Scenarios),Experimental Hybrid,17880,120,10200,7680,0.9389,0.8754,1.0,0.9336,0.1072,385.76,0.9534,0.8905,9107,1093,0,7680,ALL,385.76,174,61.41

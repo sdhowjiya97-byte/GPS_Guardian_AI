@@ -1,0 +1,6 @@
+detector,total_attack_events,detected_attack_events,event_recall,latency_mean_s,latency_std_s,latency_ci95_low_s,latency_ci95_high_s,latency_median_s
+Rule-Based,90,90,1.0,0.0,0.0,0.0,0.0,0.0
+Isolation Forest,90,90,1.0,0.0,0.0,0.0,0.0,0.0
+Existing Combined,90,90,1.0,0.0,0.0,0.0,0.0,0.0
+Stateful,90,90,1.0,5.4444,4.4117,4.4886,6.3333,6.0
+Experimental Hybrid,90,90,1.0,0.0,0.0,0.0,0.0,0.0

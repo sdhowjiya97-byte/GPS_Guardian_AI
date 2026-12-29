@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPS Guardian AI — Smart Detection. Safer Navigation.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="hud-shell">
+    <!-- ==================== FULL-WIDTH TOP HEADER ==================== -->
+    <header class="top-header" role="banner">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 70" class="shield-svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="100%" stop-color="#0284C7" />
+              </linearGradient>
+              <linearGradient id="shieldInner" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0C2D57" />
+                <stop offset="100%" stop-color="#06142C" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M32 3 L58 13 V33 C58 49 46.5 60.5 32 66 C17.5 60.5 6 49 6 33 V13 Z"
+              fill="url(#shieldInner)"
+              stroke="url(#shieldGrad)"
+              stroke-width="3"
+            />
+            <path
+              d="M32 16 C24.8 16 19 21.8 19 29 C19 38.5 32 51 32 51 C32 51 45 38.5 45 29 C45 21.8 39.2 16 32 16 Z"
+              fill="#00D4FF"
+            />
+            <circle cx="32" cy="28.5" r="5.2" fill="#06142C" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">GPS Guardian AI</h1>
+          <p class="brand-subtitle">Smart Detection. Safer Navigation.</p>
+        </div>
+      </div>
+
+      <div class="header-status-cluster">
+        <div class="online-status">
+          <span class="status-dot-green" aria-hidden="true"></span>
+          <div class="online-copy">
+            <span class="online-title" id="headerSystemStatus">System Online</span>
+            <span class="online-sub" id="headerMonitoringMode">Simulated Monitoring</span>
+          </div>
+        </div>
+        <span class="header-divider" aria-hidden="true"></span>
+        <div
+          class="header-datetime"
+          id="headerDatetime"
+          title="Latest telemetry timestamp from backend API"
+        >
+          <span id="headerDate">--</span>
+          <span id="headerTime" class="mono-time">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span
+          class="preview-pill data-source-pill"
+          id="dataSourceBadge"
+          title="All built-in scenarios are purely simulated for testing and education"
+        >
+          SIMULATED DATA
+        </span>
+        <button type="button" class="user-pill" aria-label="Operator profile">
+          <span class="user-avatar">A</span>
+          <span class="user-name">Admin</span>
+          <svg viewBox="0 0 20 20" class="chevron-icon" aria-hidden="true">
+            <path
+              d="M5.5 7.5 L10 12 L14.5 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== BODY: FIXED SIDEBAR + MAIN WORKSPACE ==================== -->
+    <div class="hud-body">
+      <aside class="left-sidebar" aria-label="Primary navigation">
+        <nav class="sidebar-nav">
+          <a href="#dashboard" class="nav-item active" data-page="dashboard">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <path
+                d="M3 10.5 L12 3 L21 10.5 V20 A1 1 0 0 1 20 21 H15 V14 H9 V21 H4 A1 1 0 0 1 3 20 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#live-map" class="nav-item" data-page="live-map">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <path
+                d="M12 21 C12 21 18 14.5 18 9.5 A6 6 0 1 0 6 9.5 C6 14.5 12 21 12 21 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <circle cx="12" cy="9.5" r="2.2" fill="currentColor" />
+            </svg>
+            <span>Live Map</span>
+          </a>
+
+          <a href="#analytics" class="nav-item" data-page="analytics">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <rect x="4" y="12" width="3.5" height="8" rx="1" fill="currentColor" />
+              <rect x="10.2" y="6" width="3.5" height="14" rx="1" fill="currentColor" />
+              <rect x="16.5" y="9" width="3.5" height="11" rx="1" fill="currentColor" />
+            </svg>
+            <span>Analytics</span>
+          </a>
+
+          <a href="#alerts" class="nav-item" data-page="alerts">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <path
+                d="M12 4 L21 19 H3 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <line x1="12" y1="10" x2="12" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="12" cy="16.8" r="1" fill="currentColor" />
+            </svg>
+            <span>Alerts</span>
+            <span
+              class="nav-badge"
+              id="sidebarAlertBadge"
+              title="Scored MEDIUM/HIGH alert count"
+            >
+              0
+            </span>
+          </a>
+
+          <a href="#history" class="nav-item" data-page="history">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <rect x="5" y="4" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <line x1="8.5" y1="9" x2="15.5" y2="9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <line x1="8.5" y1="13" x2="15.5" y2="13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <line x1="8.5" y1="17" x2="12.5" y2="17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <span>History</span>
+          </a>
+
+          <a href="#settings" class="nav-item" data-page="settings">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M19.4 15 A1.65 1.65 0 0 0 19.7 16.8 L19.8 16.9 A2 2 0 1 1 17 19.7 L16.9 19.6 A1.65 1.65 0 0 0 15.1 19.3 A1.65 1.65 0 0 0 14.1 20.8 V21 A2 2 0 1 1 10.1 21 V20.9 A1.65 1.65 0 0 0 9 19.4 A1.65 1.65 0 0 0 7.2 19.7 L7.1 19.8 A2 2 0 1 1 4.3 17 L4.4 16.9 A1.65 1.65 0 0 0 4.7 15.1 A1.65 1.65 0 0 0 3.2 14.1 H3 A2 2 0 1 1 3 10.1 H3.1 A1.65 1.65 0 0 0 4.6 9 A1.65 1.65 0 0 0 4.3 7.2 L4.2 7.1 A2 2 0 1 1 7 4.3 L7.1 4.4 A1.65 1.65 0 0 0 8.9 4.7 H9 A1.65 1.65 0 0 0 10 3.2 V3 A2 2 0 1 1 14 3 V3.1 A1.65 1.65 0 0 0 15 4.6 A1.65 1.65 0 0 0 16.8 4.3 L16.9 4.2 A2 2 0 1 1 19.7 7 L19.6 7.1 A1.65 1.65 0 0 0 19.3 8.9 V9 A1.65 1.65 0 0 0 20.8 10 H21 A2 2 0 1 1 21 14 H20.9 A1.65 1.65 0 0 0 19.4 15 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            </svg>
+            <span>Settings</span>
+          </a>
+
+          <a href="#about" class="nav-item" data-page="about">
+            <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <line x1="12" y1="11" x2="12" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="12" cy="8" r="1" fill="currentColor" />
+            </svg>
+            <span>About</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="gnss-status-card">
+            <svg viewBox="0 0 36 36" class="satellite-svg" aria-hidden="true">
+              <g transform="rotate(-35 18 18)" stroke="#38BDF8" fill="none" stroke-width="1.7">
+                <rect x="14" y="13" width="8" height="10" rx="1.5" fill="#0E3460" />
+                <rect x="3" y="14" width="9" height="8" rx="1" fill="#082449" />
+                <rect x="24" y="14" width="9" height="8" rx="1" fill="#082449" />
+                <line x1="12" y1="18" x2="14" y2="18" />
+                <line x1="22" y1="18" x2="24" y2="18" />
+                <path d="M15 26 C18 29 21 29 24 26" stroke="#00D4FF" stroke-linecap="round" />
+              </g>
+            </svg>
+            <div class="gnss-meta">
+              <span class="gnss-title">GNSS<br />Monitoring</span>
+              <span class="gnss-active">
+                <span class="status-dot-green small"></span>
+                Active
+              </span>
+            </div>
+          </div>
+
+          <!-- Illuminated Earth Horizon Artwork -->
+          <div class="earth-artwork" aria-hidden="true">
+            <div class="earth-sphere"></div>
+            <div class="earth-atmosphere"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== MAIN DASHBOARD GRID ==================== -->
+      <main class="hud-workspace">
+        <!-- Global error banner (hidden unless an API or CSV validation error occurs) -->
+        <div class="global-banner banner-error hidden" id="globalErrorBanner" role="alert"></div>
+
+        <!-- VIEW 1: DASHBOARD (EXACT STEP 2 LAYOUT) -->
+        <section class="view-panel active" id="dashboardView" data-view="dashboard">
+        <!-- ROW 1: FOUR KPI CARDS -->
+        <section class="kpi-row" aria-label="Telemetry status cards">
+          <!-- KPI 1: Current Location -->
+          <article class="hud-card kpi-card kpi-blue" data-source="placeholder" title="Placeholder coordinates">
+            <div class="kpi-icon-wrap icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 36 36" class="kpi-svg">
+                <path
+                  d="M18 4 C11.9 4 7 8.9 7 15 C7 23.2 18 33 18 33 C18 33 29 23.2 29 15 C29 8.9 24.1 4 18 4 Z"
+                  fill="#2563EB"
+                  stroke="#60A5FA"
+                  stroke-width="1.4"
+                />
+                <circle cx="18" cy="14.5" r="4.2" fill="#071329" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Current Location</span>
+              <div class="kpi-value kpi-value-coords" id="kpiLocation">
+                17.3850° N,<br />78.4867° E
+              </div>
+            </div>
+            <div class="kpi-watermark" aria-hidden="true"></div>
+          </article>
+
+          <!-- KPI 2: Speed -->
+          <article class="hud-card kpi-card kpi-cyan" data-source="placeholder" title="Placeholder speed">
+            <div class="kpi-icon-wrap icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 40 40" class="kpi-svg">
+                <path
+                  d="M7 27 A14 14 0 1 1 33 27"
+                  fill="none"
+                  stroke="#38BDF8"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M7 27 A14 14 0 0 1 19 10"
+                  fill="none"
+                  stroke="#00D4FF"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                />
+                <line x1="20" y1="24" x2="27.5" y2="15.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="20" cy="24" r="3" fill="#00D4FF" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Speed</span>
+              <div class="kpi-value" id="kpiSpeed">48 km/h</div>
+            </div>
+            <div class="kpi-watermark" aria-hidden="true"></div>
+          </article>
+
+          <!-- KPI 3: GPS Status -->
+          <article class="hud-card kpi-card kpi-green" id="kpiGpsStatusCard" data-source="placeholder" title="Placeholder GPS status">
+            <div class="kpi-icon-wrap icon-green" aria-hidden="true">
+              <svg viewBox="0 0 40 40" class="kpi-svg">
+                <circle cx="20" cy="20" r="15" fill="rgba(34, 197, 94, 0.14)" stroke="#22C55E" stroke-width="2.8" />
+                <path
+                  d="M13.5 20.5 L18 25 L27 15.5"
+                  fill="none"
+                  stroke="#4ADE80"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">GPS Status</span>
+              <div class="kpi-value status-green" id="kpiGpsStatus">Normal</div>
+            </div>
+            <div class="kpi-watermark watermark-green" aria-hidden="true"></div>
+          </article>
+
+          <!-- KPI 4: AI Monitor -->
+          <article class="hud-card kpi-card kpi-ai" data-source="placeholder" title="Isolation Forest AI monitor status">
+            <div class="kpi-icon-wrap icon-ai" aria-hidden="true">
+              <svg viewBox="0 0 40 40" class="kpi-svg">
+                <path
+                  d="M19 9 C14 9 11 12.2 11 16 C8.5 17 7.5 20 9 22.8 C8.2 25.5 10.2 29 13.5 29 H19 Z"
+                  fill="rgba(168, 85, 247, 0.25)"
+                  stroke="#A855F7"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M21 9 C26 9 29 12.2 29 16 C31.5 17 32.5 20 31 22.8 C31.8 25.5 29.8 29 26.5 29 H21 Z"
+                  fill="rgba(0, 212, 255, 0.22)"
+                  stroke="#00D4FF"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <circle cx="14.5" cy="18" r="1.4" fill="#C084FC" />
+                <circle cx="25.5" cy="18" r="1.4" fill="#38BDF8" />
+                <circle cx="15" cy="23.5" r="1.3" fill="#C084FC" />
+                <circle cx="25" cy="23.5" r="1.3" fill="#38BDF8" />
+              </svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">AI Monitor</span>
+              <div class="kpi-value status-cyan" id="kpiAiMonitor">Active</div>
+            </div>
+            <div class="kpi-watermark watermark-ai" aria-hidden="true"></div>
+          </article>
+        </section>
+
+        <!-- ROW 2: LARGE SATELLITE MAP (LEFT) + SPOOFING ALERT & SENSORS (RIGHT) -->
+        <section class="middle-row" aria-label="Tactical satellite map and live threat telemetry">
+          <!-- Left: Satellite Map Panel -->
+          <article class="hud-card map-panel" data-source="placeholder">
+            <div class="satellite-map-canvas" id="dashboardMap">
+              <!-- Satellite terrain preview layer (Leaflet Esri World Imagery integrated in Step 3) -->
+              <div class="satellite-preview-backdrop" aria-hidden="true">
+                <svg viewBox="0 0 800 420" preserveAspectRatio="none" class="map-route-overlay">
+                  <defs>
+                    <filter id="neonLineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="4" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <!-- Glowing Normal Route -->
+                  <path
+                    d="M 45 390 C 170 330, 315 245, 455 185 S 610 110, 650 5"
+                    fill="none"
+                    stroke="#00D4FF"
+                    stroke-width="4.5"
+                    filter="url(#neonLineGlow)"
+                  />
+                  <path
+                    d="M 45 390 C 170 330, 315 245, 455 185 S 610 110, 650 5"
+                    fill="none"
+                    stroke="#E0F2FE"
+                    stroke-width="1.6"
+                  />
+                </svg>
+
+                <!-- Glowing Vehicle Halo + "You are here" Floating Callout -->
+                <div class="map-you-are-here">
+                  <div class="you-are-here-tooltip">
+                    <span class="tooltip-pin-dot"></span>
+                    <span>You are here</span>
+                  </div>
+                  <div class="vehicle-pulse-ring">
+                    <div class="vehicle-inner-pin">
+                      <svg viewBox="0 0 28 32" class="pin-white-svg">
+                        <path
+                          d="M14 2 C7.9 2 3 6.9 3 13 C3 20.5 14 30 14 30 C14 30 25 20.5 25 13 C25 6.9 20.1 2 14 2 Z"
+                          fill="#38BDF8"
+                          stroke="#E0F2FE"
+                          stroke-width="1.6"
+                        />
+                        <circle cx="14" cy="12.5" r="4" fill="#041226" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Map Overlay: North Compass (Top Left) -->
+              <div class="map-compass" aria-label="North orientation">
+                <span class="compass-n">N</span>
+                <svg viewBox="0 0 24 36" class="compass-needle" aria-hidden="true">
+                  <polygon points="12,2 16,18 12,15 8,18" fill="#EF4444" />
+                  <polygon points="12,34 16,18 12,21 8,18" fill="#E2E8F0" />
+                </svg>
+              </div>
+
+              <!-- Map Overlay: Expand Button (Top Right) -->
+              <button
+                type="button"
+                class="map-expand-btn"
+                id="dashboardMapExpandBtn"
+                title="Open expanded Live Map view"
+                aria-label="Expand map"
+              >
+                ⤢
+              </button>
+
+              <!-- Map Overlay: Zoom Controls (Bottom Left) -->
+              <div class="map-zoom-controls" aria-label="Map zoom controls">
+                <button type="button" class="zoom-btn" id="dashboardZoomInBtn" aria-label="Zoom in">+</button>
+                <button type="button" class="zoom-btn" id="dashboardZoomOutBtn" aria-label="Zoom out">−</button>
+              </div>
+
+              <!-- Map Overlay: Legend (Bottom Right) -->
+              <div class="map-legend">
+                <div class="legend-item">
+                  <span class="legend-line-blue"></span>
+                  <span>Normal Route</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot-red"></span>
+                  <span>Suspicious Area</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right Column: Stacked Threat Alert + Sensor Readings -->
+          <div class="middle-right-stack">
+            <!-- Threat Alert Card with Radar Sweep -->
+            <article class="hud-card alert-radar-card" id="threatAlertCard" data-source="placeholder">
+              <div class="alert-radar-copy">
+                <div class="alert-headline-row">
+                  <span class="alert-triangle-badge" aria-hidden="true">!</span>
+                  <h2 class="alert-headline" id="threatHeadline">Possible GPS Spoofing Detected!</h2>
+                </div>
+                <p class="alert-description" id="threatSummary">
+                  Unusual location jump detected (&gt; 5.0 km in 2s)
+                </p>
+                <button type="button" class="view-details-btn" id="viewDetailsBtn">
+                  View Details <span aria-hidden="true">→</span>
+                </button>
+              </div>
+
+              <div class="radar-graphic" aria-hidden="true">
+                <svg viewBox="0 0 140 140" class="radar-svg">
+                  <defs>
+                    <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="rgba(239, 68, 68, 0.28)" />
+                      <stop offset="100%" stop-color="rgba(239, 68, 68, 0)" />
+                    </radialGradient>
+                    <linearGradient id="sweepGrad" x1="50%" y1="50%" x2="100%" y2="25%">
+                      <stop offset="0%" stop-color="rgba(239, 68, 68, 0.42)" />
+                      <stop offset="100%" stop-color="rgba(239, 68, 68, 0.04)" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="70" cy="70" r="62" fill="url(#radarGlow)" />
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(239,68,68,0.28)" stroke-width="1" />
+                  <circle cx="70" cy="70" r="40" fill="none" stroke="rgba(239,68,68,0.26)" stroke-width="1" />
+                  <circle cx="70" cy="70" r="24" fill="none" stroke="rgba(239,68,68,0.32)" stroke-width="1" />
+                  <line x1="8" y1="70" x2="132" y2="70" stroke="rgba(239,68,68,0.22)" stroke-width="1" />
+                  <line x1="70" y1="8" x2="70" y2="132" stroke="rgba(239,68,68,0.22)" stroke-width="1" />
+                  <path d="M70 70 L106 24 A58 58 0 0 1 124 70 Z" fill="url(#sweepGrad)" />
+                  <circle cx="70" cy="70" r="3" fill="#FCA5A5" />
+                  <circle cx="96" cy="48" r="3.8" fill="#EF4444" />
+                  <circle cx="110" cy="72" r="3.2" fill="#F87171" />
+                </svg>
+              </div>
+            </article>
+
+            <!-- Sensor Readings Card -->
+            <article class="hud-card sensor-card" data-source="placeholder">
+              <div class="card-header-row">
+                <div class="card-title-group">
+                  <svg viewBox="0 0 24 24" class="title-icon-cyan" aria-hidden="true">
+                    <polyline
+                      points="2,13 6,13 9,6 13,18 16,10 18.5,13 22,13"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <h2 class="card-title">Sensor Readings</h2>
+                </div>
+                <span class="live-indicator">
+                  <span class="status-dot-green small"></span> Live
+                </span>
+              </div>
+
+              <div class="sensor-metrics-grid">
+                <div class="sensor-metric-col">
+                  <span class="sensor-label">Accelerometer</span>
+                  <span class="sensor-value" id="sensorAccel">0.02 g</span>
+                  <svg viewBox="0 0 110 26" class="sparkline-svg" aria-hidden="true">
+                    <path
+                      d="M2 20 Q 16 14, 28 19 T 56 15 T 84 18 T 108 11"
+                      fill="none"
+                      stroke="#38BDF8"
+                      stroke-width="2"
+                    />
+                  </svg>
+                </div>
+
+                <div class="sensor-metric-col">
+                  <span class="sensor-label">Gyroscope</span>
+                  <span class="sensor-value" id="sensorGyro">0.01 rad/s</span>
+                  <svg viewBox="0 0 110 26" class="sparkline-svg" aria-hidden="true">
+                    <path
+                      d="M2 18 Q 18 22, 32 14 T 62 19 T 88 12 T 108 17"
+                      fill="none"
+                      stroke="#A855F7"
+                      stroke-width="2"
+                    />
+                  </svg>
+                </div>
+
+                <div class="sensor-metric-col">
+                  <span class="sensor-label">Compass</span>
+                  <span class="sensor-value" id="sensorCompass">87.5°</span>
+                  <svg viewBox="0 0 110 26" class="sparkline-svg" aria-hidden="true">
+                    <path
+                      d="M2 19 Q 16 10, 30 17 T 58 14 T 86 16 T 108 11"
+                      fill="none"
+                      stroke="#22C55E"
+                      stroke-width="2"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ROW 3: MOVEMENT ANALYSIS + ANOMALY RISK SCORE GAUGE + RECENT ACTIVITY -->
+        <section class="bottom-row" aria-label="Movement analytics, anomaly score, and recent activity">
+          <!-- Bottom Left: Movement Analysis -->
+          <article class="hud-card movement-card" data-source="placeholder">
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <svg viewBox="0 0 24 24" class="title-icon-cyan" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <polyline points="7,15 10.5,11 13.5,13.5 17,8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <h2 class="card-title">Movement Analysis</h2>
+              </div>
+              <div class="chart-legend-inline">
+                <span class="dot-legend"><i class="dot-cyan"></i> Speed</span>
+                <span class="dot-legend"><i class="dot-purple"></i> Acceleration</span>
+              </div>
+            </div>
+
+            <div class="movement-chart-wrap" id="movementChartContainer">
+              <svg id="movementSvg" viewBox="0 0 500 150" preserveAspectRatio="none" class="movement-svg" role="img" aria-label="Speed and acceleration movement analysis chart"></svg>
+            </div>
+          </article>
+
+          <!-- Bottom Middle: Anomaly Risk Score Gauge -->
+          <article class="hud-card gauge-card" data-source="placeholder" title="Combined Rule + Isolation Forest severity score (0-100), not accuracy">
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <svg viewBox="0 0 24 24" class="title-icon-cyan" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <line x1="12" y1="13" x2="16" y2="9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <line x1="9" y1="3" x2="15" y2="3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <h2 class="card-title">Anomaly Risk Score</h2>
+              </div>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 180 140" class="gauge-svg" role="img" aria-label="Anomaly Risk Score gauge showing 96 High Risk">
+                <defs>
+                  <linearGradient id="riskArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#EF4444" />
+                    <stop offset="50%" stop-color="#FB7185" />
+                    <stop offset="100%" stop-color="#F87171" />
+                  </linearGradient>
+                </defs>
+                <!-- 260-degree arc (r=54, circumference=339.29, 260deg=245.0) -->
+                <circle
+                  cx="90"
+                  cy="76"
+                  r="54"
+                  fill="none"
+                  stroke="rgba(148, 163, 184, 0.16)"
+                  stroke-width="10"
+                  stroke-dasharray="245 340"
+                  stroke-linecap="round"
+                  transform="rotate(140 90 76)"
+                />
+                <circle
+                  id="gaugeProgressArc"
+                  cx="90"
+                  cy="76"
+                  r="54"
+                  fill="none"
+                  stroke="url(#riskArcGrad)"
+                  stroke-width="10"
+                  stroke-dasharray="235 340"
+                  stroke-linecap="round"
+                  transform="rotate(140 90 76)"
+                  class="gauge-arc-glow"
+                />
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-value" id="gaugeValue">96</span>
+                <span class="gauge-risk-label risk-high" id="gaugeRiskLabel">High Risk</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bottom Right: Recent Activity -->
+          <article class="hud-card activity-card" data-source="placeholder">
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <h2 class="card-title">Recent Activity</h2>
+              </div>
+              <a href="#alerts" class="view-all-link" id="viewAllActivityLink">View All →</a>
+            </div>
+
+            <ul class="activity-list" id="recentActivityList">
+              <li class="activity-row">
+                <span class="activity-icon act-green" aria-hidden="true">✓</span>
+                <span class="activity-time">--:--</span>
+                <span class="activity-msg">Loading telemetry from backend API...</span>
+              </li>
+            </ul>
+          </article>
+        </section>
+        </section><!-- /dashboardView -->
+
+        <!-- VIEW 2: LIVE MAP -->
+        <section class="view-panel" id="liveMapView" data-view="live-map">
+          <div class="hud-card view-toolbar">
+            <div class="toolbar-group">
+              <span class="toolbar-label">Scenario (SIMULATED)</span>
+              <div class="scenario-pills" id="liveScenarioPills">
+                <button type="button" class="pill-btn" data-scenario="normal">Normal</button>
+                <button type="button" class="pill-btn active" data-scenario="teleportation">Teleportation</button>
+                <button type="button" class="pill-btn" data-scenario="drift">Drift</button>
+                <button type="button" class="pill-btn" data-scenario="sensor_mismatch">Sensor mismatch</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-inline">
+                <input type="checkbox" id="showBaselineToggle" checked />
+                <span>Show Baseline Route</span>
+              </label>
+              <label class="btn-secondary file-btn">
+                Upload CSV
+                <input type="file" id="csvUploadInput" accept=".csv" hidden />
+              </label>
+              <button type="button" class="btn-secondary" id="exportLiveDetectedBtn">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="hud-card live-map-container">
+            <div class="live-map-header">
+              <div>
+                <h2 class="card-title">Interactive Satellite GPS Map</h2>
+                <p class="card-subtitle" id="liveMapSourceSubtitle">Source: SIMULATED · Esri World Imagery</p>
+              </div>
+              <div class="inline-badges" id="liveMapBadges"></div>
+            </div>
+            <div class="live-leaflet-canvas" id="liveLeafletMap"></div>
+          </div>
+
+          <div class="hud-card table-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Latest Telemetry &amp; Detection Readings</h2>
+              <span class="card-subtitle">Row 0 kept explicitly UNSCORED (no prior GPS fix)</span>
+            </div>
+            <div class="table-scroll">
+              <table class="hud-table" id="liveReadingsTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Timestamp</th>
+                    <th>Lat</th>
+                    <th>Lon</th>
+                    <th>Speed (km/h)</th>
+                    <th>Rule Alert</th>
+                    <th>Rule Score</th>
+                    <th>ML Anomaly</th>
+                    <th>ML Score</th>
+                    <th>Risk Level</th>
+                    <th>Reasons</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ANALYTICS -->
+        <section class="view-panel" id="analyticsView" data-view="analytics">
+          <div class="hud-card view-toolbar">
+            <div>
+              <h2 class="card-title">Synthetic Evaluation &amp; Detection Analytics</h2>
+              <p class="card-subtitle">Evaluates synthetic ground-truth labels on scored rows only (Row 0 excluded). Anomaly scores (0–100) are NOT accuracy or probabilities.</p>
+            </div>
+            <button type="button" class="btn-primary" id="refreshAnalyticsBtn">Refresh All 4 Scenarios</button>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="hud-card table-card">
+              <h2 class="card-title">Overall Metrics (All 4 Scenarios Pooled)</h2>
+              <div class="table-scroll">
+                <table class="hud-table" id="overallMetricsTable">
+                  <thead>
+                    <tr>
+                      <th>Detector</th>
+                      <th>Evaluated</th>
+                      <th>Unscored</th>
+                      <th>Accuracy</th>
+                      <th>Precision</th>
+                      <th>Recall</th>
+                      <th>F1-Score</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="hud-card table-card">
+              <h2 class="card-title">Overall Confusion Matrices (TN / FP / FN / TP)</h2>
+              <div class="table-scroll">
+                <table class="hud-table" id="overallCmTable">
+                  <thead>
+                    <tr>
+                      <th>Detector</th>
+                      <th>TN</th>
+                      <th>FP</th>
+                      <th>FN</th>
+                      <th>TP</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card table-card">
+            <h2 class="card-title">Scenario-Wise Metrics Breakdown</h2>
+            <div class="table-scroll">
+              <table class="hud-table" id="scenarioMetricsTable">
+                <thead>
+                  <tr>
+                    <th>Scenario</th>
+                    <th>Detector</th>
+                    <th>Evaluated</th>
+                    <th>Unscored</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>TN</th>
+                    <th>FP</th>
+                    <th>FN</th>
+                    <th>TP</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="hud-card table-card">
+            <h2 class="card-title">Rule Risk vs. Isolation Forest Anomaly Score (Active Feed)</h2>
+            <p class="card-subtitle">Independent 0–100 severity/unusualness indicators (NOT detection probabilities)</p>
+            <svg id="analyticsScoresSvg" viewBox="0 0 800 200" preserveAspectRatio="none" class="analytics-svg"></svg>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ALERTS -->
+        <section class="view-panel" id="alertsView" data-view="alerts">
+          <div class="hud-card view-toolbar">
+            <div>
+              <h2 class="card-title">Threat Alerts &amp; Detector Breakdown</h2>
+              <p class="card-subtitle">Rule-Based and Isolation Forest outputs are displayed separately. Row 0 remains UNSCORED.</p>
+            </div>
+            <div class="scenario-pills" id="alertFilterPills">
+              <button type="button" class="pill-btn active" data-filter="all">All Flagged</button>
+              <button type="button" class="pill-btn" data-filter="rule">Rule-Based Only</button>
+              <button type="button" class="pill-btn" data-filter="ml">Isolation Forest Only</button>
+              <button type="button" class="pill-btn" data-filter="high">HIGH Risk Only</button>
+            </div>
+          </div>
+
+          <div class="kpi-row alerts-kpi-row">
+            <article class="hud-card kpi-card kpi-blue">
+              <div class="kpi-content">
+                <span class="kpi-label">Rule-Based Alerts</span>
+                <div class="kpi-value" id="alertsRuleCount">0</div>
+                <span class="card-subtitle">Deterministic threshold checks</span>
+              </div>
+            </article>
+            <article class="hud-card kpi-card kpi-ai">
+              <div class="kpi-content">
+                <span class="kpi-label">Isolation Forest Flags</span>
+                <div class="kpi-value status-cyan" id="alertsMlCount">0</div>
+                <span class="card-subtitle">Unsupervised ML anomalies</span>
+              </div>
+            </article>
+            <article class="hud-card kpi-card kpi-green">
+              <div class="kpi-content">
+                <span class="kpi-label">Combined HIGH Risk</span>
+                <div class="kpi-value risk-high" id="alertsHighCount">0</div>
+                <span class="card-subtitle">Consensus or severe rule breach</span>
+              </div>
+            </article>
+            <article class="hud-card kpi-card kpi-cyan">
+              <div class="kpi-content">
+                <span class="kpi-label">Unscored Initial Fix</span>
+                <div class="kpi-value" id="alertsUnscoredCount">1</div>
+                <span class="card-subtitle">Excluded (no previous GPS fix)</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="hud-card table-card">
+            <div class="table-scroll">
+              <table class="hud-table" id="alertsTable">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Risk Level</th>
+                    <th>Rule Alert</th>
+                    <th>Rule Score</th>
+                    <th>Rule Reasons</th>
+                    <th>ML Anomaly</th>
+                    <th>ML Score</th>
+                    <th>Combined Explanation</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: HISTORY & SIMULATION RUNNER -->
+        <section class="view-panel" id="historyView" data-view="history">
+          <div class="hud-card view-toolbar sim-form-bar">
+            <div class="form-field">
+              <label for="histScenarioSelect">Scenario (SIMULATED)</label>
+              <select id="histScenarioSelect" class="hud-select">
+                <option value="normal">Normal</option>
+                <option value="teleportation" selected>Teleportation</option>
+                <option value="drift">Drift</option>
+                <option value="sensor_mismatch">Sensor mismatch</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="histPointsInput">Points (10–500)</label>
+              <input id="histPointsInput" type="number" class="hud-input" min="10" max="500" value="150" />
+            </div>
+            <div class="form-field">
+              <label for="histSeedInput">Random Seed</label>
+              <input id="histSeedInput" type="number" class="hud-input" min="0" max="99999" value="42" />
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn-primary" id="runHistorySimBtn">Run Simulation</button>
+              <button type="button" class="btn-secondary" id="exportRawCsvBtn">Download Raw CSV</button>
+              <button type="button" class="btn-secondary" id="exportDetectedCsvBtn">Download Detected CSV</button>
+            </div>
+          </div>
+
+          <div class="hud-card table-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Full Telemetry &amp; Detection History</h2>
+              <span class="card-subtitle" id="historyMetaLabel">SIMULATED · 150 rows</span>
+            </div>
+            <div class="table-scroll tall-scroll">
+              <table class="hud-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Timestamp</th>
+                    <th>Lat</th>
+                    <th>Lon</th>
+                    <th>Alt (m)</th>
+                    <th>Speed (m/s)</th>
+                    <th>Heading</th>
+                    <th>Dist (m)</th>
+                    <th>Scored</th>
+                    <th>Rule Alert</th>
+                    <th>ML Pred</th>
+                    <th>ML Score</th>
+                    <th>Risk Level</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SETTINGS (RULE THRESHOLDS) -->
+        <section class="view-panel" id="settingsView" data-view="settings">
+          <div class="hud-card view-toolbar">
+            <div>
+              <h2 class="card-title">Rule-Based Detection Threshold Settings</h2>
+              <p class="card-subtitle">Adjust deterministic thresholds via POST /api/simulate without modifying the Isolation Forest model.</p>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" id="resetThresholdsBtn">Reset Defaults</button>
+              <button type="button" class="btn-primary" id="applyThresholdsBtn">Apply Thresholds</button>
+            </div>
+          </div>
+
+          <div class="hud-card settings-grid" id="thresholdsFormGrid">
+            <div class="form-field">
+              <label for="thrStepDist">Max Step Distance (m)</label>
+              <input id="thrStepDist" type="number" step="5" min="1" class="hud-input" value="100" />
+            </div>
+            <div class="form-field">
+              <label for="thrMaxSpeed">Max GPS Speed (m/s)</label>
+              <input id="thrMaxSpeed" type="number" step="1" min="1" class="hud-input" value="60" />
+            </div>
+            <div class="form-field">
+              <label for="thrMaxAccel">Max Calculated Accel (m/s²)</label>
+              <input id="thrMaxAccel" type="number" step="0.5" min="0.5" class="hud-input" value="15" />
+            </div>
+            <div class="form-field">
+              <label for="thrSpeedMismatch">Max Speed Mismatch (m/s)</label>
+              <input id="thrSpeedMismatch" type="number" step="0.5" min="0.5" class="hud-input" value="6" />
+            </div>
+            <div class="form-field">
+              <label for="thrRollingDrift">Max Rolling Drift Mismatch (m/s)</label>
+              <input id="thrRollingDrift" type="number" step="0.5" min="0.5" class="hud-input" value="4.5" />
+            </div>
+            <div class="form-field">
+              <label for="thrBearingDiff">Max Bearing/Heading Diff (°)</label>
+              <input id="thrBearingDiff" type="number" step="1" min="1" class="hud-input" value="25" />
+            </div>
+            <div class="form-field">
+              <label for="thrYawMismatch">Max IMU Yaw Mismatch (°/s)</label>
+              <input id="thrYawMismatch" type="number" step="0.5" min="0.5" class="hud-input" value="4.5" />
+            </div>
+            <div class="form-field">
+              <label for="thrAccelXMismatch">Max IMU Accel X Mismatch (m/s²)</label>
+              <input id="thrAccelXMismatch" type="number" step="0.1" min="0.1" class="hud-input" value="1.4" />
+            </div>
+            <div class="form-field">
+              <label for="thrLatAccelMismatch">Max IMU Lateral Accel Mismatch (m/s²)</label>
+              <input id="thrLatAccelMismatch" type="number" step="0.1" min="0.1" class="hud-input" value="2.0" />
+            </div>
+          </div>
+
+          <div class="hud-card table-card">
+            <h2 class="card-title">Threshold Impact Summary</h2>
+            <p class="card-subtitle" id="settingsImpactSummary">Current thresholds applied to active simulated scenario.</p>
+          </div>
+        </section>
+
+        <!-- VIEW 7: ABOUT -->
+        <section class="view-panel" id="aboutView" data-view="about">
+          <div class="hud-card table-card">
+            <h2 class="card-title">About GPS Guardian AI</h2>
+            <p class="about-copy">
+              GPS Guardian AI is a modular GNSS spoofing detection demonstration powered by Python,
+              Scikit-learn (<strong>Isolation Forest</strong>), deterministic physics/IMU rules,
+              and a Starlette ASGI backend serving this dark cybersecurity HUD.
+            </p>
+            <div class="disclaimer-box">
+              <strong>Important Notice:</strong> All built-in GPS trajectories, inertial sensor readings,
+              and evaluation tables are purely <strong>SIMULATED</strong> for software testing and
+              educational demonstration. They do <strong>not</strong> prove real-world GNSS spoofing
+              detection or detect actual RF satellite interference. <strong>Anomaly Risk Score (0–100)</strong>
+              and <strong>ML anomaly scores</strong> measure unusualness/severity relative to normal
+              baseline data—they are <strong>not</strong> calibrated attack probabilities or accuracy.
+            </div>
+          </div>
+
+          <div class="hud-card table-card">
+            <h2 class="card-title">Loaded Isolation Forest Model Metadata</h2>
+            <div class="about-meta-grid" id="aboutModelMeta"></div>
+            <div class="feature-chip-list" id="aboutFeatureChips"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="/app.js"></script>
+</body>
+</html>

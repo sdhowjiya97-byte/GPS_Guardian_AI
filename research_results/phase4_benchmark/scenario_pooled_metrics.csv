@@ -1,0 +1,21 @@
+evaluation_level,scenario,detector,evaluated_rows,unscored_rows,actual_normal,actual_spoofed,accuracy,precision,recall,f1_score,fp_rate,false_alarms_per_hour,roc_auc,pr_auc,tn,fp,fn,tp,seed,fp_rows_per_hour,fp_events,fp_events_per_hour
+row_level,normal,Rule-Based,4470,30,4470,0,1.0,,,,0.0,0.0,,,4470,0,0,0,ALL,0.0,0,0.0
+row_level,normal,Isolation Forest,4470,30,4470,0,0.985,0.0,,,0.015,53.96,,,4403,67,0,0,ALL,53.96,61,49.13
+row_level,normal,Existing Combined,4470,30,4470,0,0.985,0.0,,,0.015,53.96,,,4403,67,0,0,ALL,53.96,61,49.13
+row_level,normal,Stateful,4470,30,4470,0,1.0,,,,0.0,0.0,,,4470,0,0,0,ALL,0.0,0,0.0
+row_level,normal,Experimental Hybrid,4470,30,4470,0,0.985,0.0,,,0.015,53.96,,,4403,67,0,0,ALL,53.96,61,49.13
+row_level,teleportation,Rule-Based,4470,30,2670,1800,0.5973,0.5,0.0833,0.1429,0.0562,202.25,0.5136,0.4108,2520,150,1650,150,ALL,202.25,30,40.45
+row_level,teleportation,Isolation Forest,4470,30,2670,1800,0.5928,0.4324,0.0356,0.0657,0.0315,113.26,0.554,0.4378,2586,84,1736,64,ALL,113.26,71,95.73
+row_level,teleportation,Existing Combined,4470,30,2670,1800,0.5931,0.4734,0.0939,0.1567,0.0704,253.48,0.555,0.4424,2482,188,1631,169,ALL,253.48,65,87.64
+row_level,teleportation,Stateful,4470,30,2670,1800,0.7966,0.6645,1.0,0.7984,0.3404,1225.62,0.8397,0.6777,1761,909,0,1800,ALL,1225.62,25,33.71
+row_level,teleportation,Experimental Hybrid,4470,30,2670,1800,0.7839,0.6508,1.0,0.7884,0.3618,1302.47,0.8397,0.6777,1704,966,0,1800,ALL,1302.47,59,79.55
+row_level,drift,Rule-Based,4470,30,1530,2940,1.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1530,0,0,2940,ALL,0.0,0,0.0
+row_level,drift,Isolation Forest,4470,30,1530,2940,0.9872,0.9898,0.9908,0.9903,0.0196,70.59,0.9991,0.9995,1500,30,27,2913,ALL,70.59,27,63.53
+row_level,drift,Existing Combined,4470,30,1530,2940,0.9933,0.9899,1.0,0.9949,0.0196,70.59,1.0,1.0,1500,30,0,2940,ALL,70.59,27,63.53
+row_level,drift,Stateful,4470,30,1530,2940,0.9622,1.0,0.9425,0.9704,0.0,0.0,1.0,1.0,1530,0,169,2771,ALL,0.0,0,0.0
+row_level,drift,Experimental Hybrid,4470,30,1530,2940,0.9933,0.9899,1.0,0.9949,0.0196,70.59,1.0,1.0,1500,30,0,2940,ALL,70.59,27,63.53
+row_level,sensor_mismatch,Rule-Based,4470,30,1530,2940,1.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1530,0,0,2940,ALL,0.0,0,0.0
+row_level,sensor_mismatch,Isolation Forest,4470,30,1530,2940,0.9933,0.9899,1.0,0.9949,0.0196,70.59,1.0,1.0,1500,30,0,2940,ALL,70.59,27,63.53
+row_level,sensor_mismatch,Existing Combined,4470,30,1530,2940,0.9933,0.9899,1.0,0.9949,0.0196,70.59,1.0,1.0,1500,30,0,2940,ALL,70.59,27,63.53
+row_level,sensor_mismatch,Stateful,4470,30,1530,2940,0.9282,1.0,0.8908,0.9423,0.0,0.0,0.9999,0.9999,1530,0,321,2619,ALL,0.0,0,0.0
+row_level,sensor_mismatch,Experimental Hybrid,4470,30,1530,2940,0.9933,0.9899,1.0,0.9949,0.0196,70.59,1.0,1.0,1500,30,0,2940,ALL,70.59,27,63.53
