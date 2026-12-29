@@ -6,6 +6,10 @@ The system combines GPS kinematic analysis, simulated inertial sensor measuremen
 
 **Project goal:** Explore intelligent detection of GPS trajectory anomalies and GPS-to-IMU inconsistencies.
 
+## Project Dashboard
+
+![GPS Guardian AI Dashboard](screenshots/dashboard.png)
+
 ## Key Features
 
 - **Synthetic GPS Data Generation:** Generates simulated normal and anomalous vehicle trajectories.
